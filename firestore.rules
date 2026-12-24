@@ -1,49 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // This app has no Firebase Authentication — it does its own
-    // username/password check inside the client. Access is scoped to just
-    // the one collection the app uses, not opened database-wide.
-    match /sms_erp_storage/{docId} {
-      allow read, write: if true;
-    }
-    // Requests, returns, and issuance are one document per record. The app
-    // still has its legacy client-side access model, so these match the
-    // existing collection's temporary unauthenticated policy.
-    match /requests/{recordId} {
-      allow read, write: if true;
-    }
-    match /returns/{recordId} {
-      allow read, write: if true;
-    }
-    match /issuance/{recordId} {
-      allow read, write: if true;
-    }
-    // Isolated pilot-v2 collections. The previous collections are retained
-    // read/write for the legacy deployment but are not used by the new app.
-    match /pilot_v2_requests/{document=**} {
-      allow read, write: if true;
-    }
-    match /pilot_v2_returns/{document=**} {
-      allow read, write: if true;
-    }
-    match /pilot_v2_issuance/{document=**} {
-      allow read, write: if true;
-    }
-    // receiving and repairs moved off the single-blob section documents
-    // (sms_erp_storage) onto per-record collections too, for the same
-    // reason requests/returns/issuance did - see RECORD_SECTION_KEYS in
-    // index.html.
-    match /pilot_v2_receiving/{document=**} {
-      allow read, write: if true;
-    }
-    match /pilot_v2_repairs/{document=**} {
-      allow read, write: if true;
-    }
-    // PDA Incident Report attachments (base64) live here, one document per
-    // attachment, instead of inline on the pdas/pdaLogs blob rows.
-    match /pilot_v2_pdaIrFiles/{document=**} {
-      allow read, write: if true;
+    // LOCKDOWN 2026-12-24: security incident (public read/write exposed credentials).
+    // Deny all client access until the app is rebuilt with real authentication.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
